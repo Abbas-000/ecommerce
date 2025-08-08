@@ -3,6 +3,7 @@ const asyncErrorHandler = require('../middlewares/helpers/asyncErrorHandler');
 const SearchFeatures = require('../utils/searchFeatures');
 const ErrorHandler = require('../utils/errorHandler');
 const cloudinary = require('cloudinary');
+const Category = require('../models/Category');
 
 // Get All Products
 exports.getAllProducts = asyncErrorHandler(async (req, res, next) => {
@@ -10,17 +11,25 @@ exports.getAllProducts = asyncErrorHandler(async (req, res, next) => {
     const resultPerPage = 12;
     const productsCount = await Product.countDocuments();
     // console.log(req.query);
+    console.log(' ---> Query Params:', req.query);
+    let filter = {};
+    if (Object.hasOwn(req.query, 'category')) {
+        const category = await Category.findOne({ displayName: req.query.category });
+        if (category) {
+            filter.category = { in: [category._id] };
+        }
+    }
 
-    const searchFeature = new SearchFeatures(Product.find(), req.query)
+    const searchFeature = new SearchFeatures(Product.find(), {}) // should pass filter instead of {} but is not working
         .search()
         .filter();
 
-    let products = await searchFeature.query;
+    let products = await searchFeature.query.lean();
+    if (filter?.category) {
+        products = products.filter(product => product.category.some(cat => cat.toString() === filter.category.in[0].toString()));
+    }
     let filteredProductsCount = products.length;
-
     searchFeature.pagination(resultPerPage);
-
-    products = await searchFeature.query.clone();
 
     res.status(200).json({
         success: true,

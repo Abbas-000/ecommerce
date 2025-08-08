@@ -30,7 +30,7 @@ class SearchFeatures {
 
         // price filter
         let queryString = JSON.stringify(queryCopy);
-        queryString = queryString.replace(/\b(gt|gte|lt|lte)\b/g, key => `$${key}`);
+        queryString = queryString.replace(/\b(gt|gte|in|lt|lte)\b/g, key => `$${key}`);
 
         // console.log(JSON.parse(queryString));
 

@@ -1,5 +1,6 @@
 const app = require('./app');
 const connectDatabase = require('./config/database');
+const seedDatabase = require('./utils/seedDatabase');
 const cloudinary = require('cloudinary');
 const PORT = process.env.PORT || 4001;
 
@@ -9,7 +10,10 @@ process.on('uncaughtException', (err) => {
     process.exit(1);
 });
 
-// connectDatabase();
+connectDatabase();
+(async () => {
+    await seedDatabase();
+})();
 
 cloudinary.config({
     cloud_name: process.env.CLOUDINARY_NAME,

@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 const URLSlugs = require('mongoose-url-slugs');
-const { districts } = require("../middleware/common");
+const { districts } = require("../middlewares/common");
 const Schema = mongoose.Schema;
 const productSchema = mongoose.Schema({
     name: {
